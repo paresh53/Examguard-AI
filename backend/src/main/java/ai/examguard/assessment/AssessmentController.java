@@ -15,7 +15,7 @@ public class AssessmentController {
     private final JdbcTemplate db;
     public AssessmentController(JdbcTemplate db) { this.db = db; }
 
-    public record QuestionInput(@NotBlank @Size(max=10000) String prompt, @NotEmpty List<@NotBlank @Size(max=1000) String> options, @Min(0) int correctOption, @Min(1) @Max(1000) int points) {}
+    public record QuestionInput(@NotBlank @Size(max=10000) String prompt, @NotEmpty @Size(min=2, max=20) List<@NotBlank @Size(max=1000) String> options, @Min(0) int correctOption, @Min(1) @Max(1000) int points) {}
     public record QuestionView(UUID id, UUID examId, String prompt, String optionsJson, int correctOption, int points, Instant createdAt) {}
     public record CandidateInput(@NotBlank @Size(max=160) String fullName, @NotBlank @Email @Size(max=254) String email) {}
     public record CandidateView(UUID id, String fullName, String email, Instant createdAt) {}
@@ -40,7 +40,6 @@ public class AssessmentController {
         requireTenant(tenantId); requireExam(tenantId, examId);
         if (input.correctOption() >= input.options().size()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "correctOption must refer to an existing option");
         UUID id=UUID.randomUUID();
-        String options=org.springframework.util.StringUtils.collectionToDelimitedString(input.options(), "\u001f");
         String json=new com.fasterxml.jackson.databind.ObjectMapper().valueToTree(input.options()).toString();
         db.update("insert into questions(id,tenant_id,exam_id,prompt,options,correct_option,points) values (?,?,?,?,?::jsonb,?,?)", id,tenantId,examId,input.prompt().trim(),json,input.correctOption(),input.points());
         return db.queryForObject("select id,exam_id,prompt,options::text,correct_option,points,created_at from questions where id=?", (rs,n)->new QuestionView(rs.getObject(1,UUID.class),rs.getObject(2,UUID.class),rs.getString(3),rs.getString(4),rs.getInt(5),rs.getInt(6),rs.getTimestamp(7).toInstant()), id);
