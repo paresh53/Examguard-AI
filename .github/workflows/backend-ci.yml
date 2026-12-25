@@ -1,4 +1,4 @@
-name: Backend CI
+name: ExamGuard CI
 on:
   push:
     branches: [main]
@@ -27,10 +27,25 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - name: Run tests
+      - name: Run backend tests
         working-directory: backend
         env:
           SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/examguard
           SPRING_DATASOURCE_USERNAME: examguard
           SPRING_DATASOURCE_PASSWORD: examguard
         run: mvn --batch-mode verify
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install dependencies
+        working-directory: web
+        run: npm install
+      - name: Build web app
+        working-directory: web
+        run: npm run build
