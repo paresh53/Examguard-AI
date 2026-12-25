@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: examguard-api
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/examguard}
+    username: ${SPRING_DATASOURCE_USERNAME:examguard}
+    password: ${SPRING_DATASOURCE_PASSWORD:local-dev-only}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+server:
+  error:
+    include-message: never
