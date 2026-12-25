@@ -1,0 +1,50 @@
+services:
+  - type: web
+    name: examguard-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:postgresql://${PGHOST}:${PGPORT}/${PGDATABASE}
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: examguard-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: examguard-db
+          property: password
+      - key: PGHOST
+        fromDatabase:
+          name: examguard-db
+          property: host
+      - key: PGPORT
+        fromDatabase:
+          name: examguard-db
+          property: port
+      - key: PGDATABASE
+        fromDatabase:
+          name: examguard-db
+          property: database
+  - type: web
+    name: examguard-web
+    runtime: static
+    plan: free
+    rootDir: web
+    buildCommand: npm ci && VITE_API_BASE_URL=https://$API_HOST npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: API_HOST
+        fromService:
+          name: examguard-api
+          type: web
+          property: host
+databases:
+  - name: examguard-db
+    plan: free
+    databaseName: examguard
+    user: examguard
+    postgresMajorVersion: "16"
