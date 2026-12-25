@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { createExam, createTenant, listExams, type Exam, type Tenant } from './api';
+import { apiConfigured, createExam, createTenant, listExams, type Exam, type Tenant } from './api';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 
@@ -32,7 +32,7 @@ function App() {
     <header><div className="brand">EG</div><div><strong>ExamGuard AI</strong><small>Examination command center</small></div><span className="pill">FOUNDATION</span></header>
     <section className="hero"><p className="eyebrow">SECURE ASSESSMENT PLATFORM</p><h1>Every exam.<br/><em>Under control.</em></h1><p className="intro">Create assessments, manage candidates and review exam integrity from one workspace.</p></section>
     <section className="workspace">
-      <div className="section-head"><div><p className="eyebrow">WORKSPACE</p><h2>Institute and exams</h2></div><span className="state">API connected</span></div>
+      <div className="section-head"><div><p className="eyebrow">WORKSPACE</p><h2>Institute and exams</h2></div><span className={apiConfigured ? "state" : "state muted"}>{apiConfigured ? "API configured" : "Preview only · API not connected"}</span></div>
       {!tenant ? <form onSubmit={handleCreateTenant} className="create-form"><label htmlFor="tenant">Create your institute workspace</label><div className="form-row"><input id="tenant" value={tenantName} onChange={e=>setTenantName(e.target.value)} placeholder="Institute name" maxLength={160} required/><button disabled={busy || !tenantName.trim()}>{busy?'Creating…':'Create workspace'}</button></div></form> : <><div className="tenant-bar"><div><small>ACTIVE WORKSPACE</small><strong>{tenant.name}</strong></div><button className="secondary" onClick={()=>{setTenant(null);setExams([]);setNotice('')}}>Switch workspace</button></div><form onSubmit={handleCreateExam} className="create-form"><label htmlFor="exam">Create an exam</label><div className="form-row"><input id="exam" value={title} onChange={e=>setTitle(e.target.value)} placeholder="e.g. Mathematics – Midterm" maxLength={200} required/><button disabled={busy || !title.trim()}>{busy?'Saving…':'Add draft exam'}</button></div></form><div className="exam-list"><div className="list-title">Recent exams <span>{exams.length}</span></div>{exams.length===0?<p className="empty">No exams yet. Create your first draft above.</p>:exams.map(exam=><div className="exam-row" key={exam.id}><div><strong>{exam.title}</strong><small>{exam.createdAt ? new Date(exam.createdAt).toLocaleString() : 'Just created'}</small></div><span className="draft">{exam.status}</span></div>)}</div></>}
       {error && <p className="error" role="alert">{error}</p>}{notice && <p className="notice" role="status">{notice}</p>}
     </section>
