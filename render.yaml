@@ -7,6 +7,8 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /actuator/health
     envVars:
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:postgresql://${PGHOST}:${PGPORT}/${PGDATABASE}
       - key: SPRING_DATASOURCE_USERNAME
         fromDatabase:
           name: examguard-db
