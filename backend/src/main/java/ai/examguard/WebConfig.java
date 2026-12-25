@@ -9,7 +9,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
-            .allowedOrigins("https://paresh53.github.io", "http://localhost:5173")
+            .allowedOriginPatterns("https://paresh53.github.io", "https://*.onrender.com", "http://localhost:5173")
             .allowedMethods("GET", "POST", "PATCH", "OPTIONS")
             .allowedHeaders("Content-Type", "X-Tenant-Id")
             .maxAge(3600);
